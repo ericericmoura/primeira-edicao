@@ -10,4 +10,5 @@ As principais funcionalidades são:
 
 Funcionalidades técnicas:
 - Testes automatizados para manutenabilidade do código.
-- Redis para cacheamento e otimização de recursos.
+- Redis para cacheamento.
+- Rate limiter para otimização de recursos
