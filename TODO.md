@@ -1,8 +1,6 @@
 # Kanban
 
 ## To do
-- [ ] Add Jest configuration
-- [ ] Add Zod validation for .env
 - [ ] Write tests for the service layer
 - [ ] Implement the service layer
 - [ ] Write tests for the repository layer
@@ -13,8 +11,10 @@
 - [ ] Implement the routes
 
 ## Doing
-- [ ] Create initial API configuration
+- [ ] Add Zod validation for .env
+- [ ] Add Jest configuration
 
 ## Done
 - [x] Create database diagram
 - [x] Create initial docker configuration
+- [x] Create initial API configuration
