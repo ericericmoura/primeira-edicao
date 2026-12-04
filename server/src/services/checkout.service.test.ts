@@ -1,19 +1,34 @@
-import { it } from 'vitest'
+import { expect, it } from 'vitest'
 import { mock } from "vitest-mock-extended";
 
-const userRepository   = mock<UserRepository  >();
-const cartsRepository  = mock<CartsRepository >();
+import type { CartsRepository } from '@/repositories/carts.repository.interface.js';
+import type { ComicsRepository } from '@/repositories/comics.repository.interface.js';
+import type { UsersRepository } from '@/repositories/users.repository.interface.js';
+import type { PaymentService } from './payment.service.js';
+import { mockUser } from '@/mocks/user.mocks.js';
+import { ForbiddenException } from '@/exceptions/http.exceptions.js';
+import { CheckoutService } from './checkout.service.js';
+
+const usersRepository   = mock<UsersRepository>();
+const cartsRepository  = mock<CartsRepository>();
 const comicsRepository = mock<ComicsRepository>();
 
 const paymentService  = mock<PaymentService>();
 const checkoutService = new CheckoutService(
-    paymentService, 
-    userRepository, 
-    cartsRepository, 
+    paymentService,
+    usersRepository,
+    cartsRepository,
     comicsRepository
 );
 
-it.todo("rejects with 403 if user's e-mail is not confirmed");
+const BUYER_ID = 1;
+
+it("rejects with 403 if user's e-mail is not confirmed", async () => {        
+    usersRepository.getById.mockResolvedValueOnce(mockUser({ id: BUYER_ID, confirmedEmail: false}));
+
+    await expect(checkoutService.createSession(BUYER_ID)).rejects.toThrow(ForbiddenException);
+});
+
 it.todo("returns the redirect URL with 200");
 it.todo("rejects for an empty cart with 400");
 it.todo("rejects for an inactive product in the cart with 400");
