@@ -1,4 +1,17 @@
 import { it } from 'vitest'
+import { mock } from "vitest-mock-extended";
+
+const userRepository   = mock<UserRepository  >();
+const cartsRepository  = mock<CartsRepository >();
+const comicsRepository = mock<ComicsRepository>();
+
+const paymentService  = mock<PaymentService>();
+const checkoutService = new CheckoutService(
+    paymentService, 
+    userRepository, 
+    cartsRepository, 
+    comicsRepository
+);
 
 it.todo("rejects with 403 if user's e-mail is not confirmed");
 it.todo("returns the redirect URL with 200");
