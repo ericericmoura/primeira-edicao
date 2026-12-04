@@ -10,4 +10,8 @@ export class CheckoutService {
         private readonly cartsRepository : CartsRepository,
         private readonly comicsRepository: ComicsRepository,
     ) {}
+
+    async createSession(userId: number): Promise<string> {
+        return "";
+    }
 }
