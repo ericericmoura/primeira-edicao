@@ -11,10 +11,10 @@
 - [ ] Implement the routes
 
 ## Doing
-- [ ] Add Zod validation for .env
 - [ ] Add Jest configuration
 
 ## Done
 - [x] Create database diagram
 - [x] Create initial docker configuration
 - [x] Create initial API configuration
+- [x] Add Zod validation for .env
