@@ -10,8 +10,8 @@ import { ForbiddenException } from '@/exceptions/http.exceptions.js';
 import { CheckoutService } from './checkout.service.js';
 
 const usersRepository   = mock<UsersRepository>();
-const cartsRepository  = mock<CartsRepository>();
-const comicsRepository = mock<ComicsRepository>();
+const cartsRepository   = mock<CartsRepository>();
+const comicsRepository  = mock<ComicsRepository>();
 
 const paymentService  = mock<PaymentService>();
 const checkoutService = new CheckoutService(
