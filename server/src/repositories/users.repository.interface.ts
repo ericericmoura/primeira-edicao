@@ -16,5 +16,5 @@ export type User = {
 }
 
 export interface UsersRepository {
-    getById(id: number): User;
+    getById(id: number): Promise<User>;
 }
