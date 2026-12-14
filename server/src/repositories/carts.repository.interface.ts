@@ -1,5 +1,8 @@
+import type { IncludedComic } from "./comics.repository.interface.js";
+
 export type CartQueryOptions = {
     userId: number,
+    include?: { comic: boolean },
 }
 
 export type Cart = {
@@ -9,6 +12,7 @@ export type Cart = {
     amount   : number,
     updatedAt: Date,
     createdAt: Date,
+    comic?: IncludedComic,
 }
 
 export interface CartsRepository { 
