@@ -2,7 +2,7 @@ import type { UsersRepository } from "@/repositories/users.repository.interface.
 import type { PaymentService } from "./payment.service.js";
 import type { CartsRepository } from "@/repositories/carts.repository.interface.js";
 import type { ComicsRepository } from "@/repositories/comics.repository.interface.js";
-import { BadRequestException, ForbiddenException } from "@/exceptions/http.exceptions.js";
+import { BadRequestException, ConflictException, ForbiddenException } from "@/exceptions/http.exceptions.js";
 
 export class CheckoutService {
     constructor(
@@ -21,10 +21,14 @@ export class CheckoutService {
         if (carts.length === 0) {
             throw new BadRequestException("can't create checkout session with an empty cart.");
         }
-        const validComics = carts.every(ca => ca.comic && ca.comic.isActive);
-        if (!validComics) {
-            throw new BadRequestException("one or more comics on your cart are no longer available.");
-        }        
+        for (const cart of carts) {
+            if (!cart.comic || !cart.comic.isActive) {
+                throw new BadRequestException("one or more comics on your cart are no longer available.");
+            }
+            if (cart.amount > cart.comic.stock) {
+                throw new ConflictException("one or more comics on your cart are low on stock.");
+            }
+        }
         return "";
     }
 }
