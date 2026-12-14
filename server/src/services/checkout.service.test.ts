@@ -6,7 +6,7 @@ import type { ComicsRepository } from '@/repositories/comics.repository.interfac
 import type { UsersRepository } from '@/repositories/users.repository.interface.js';
 import type { PaymentService } from './payment.service.js';
 import { mockUser } from '@/mocks/user.mocks.js';
-import { ForbiddenException } from '@/exceptions/http.exceptions.js';
+import { BadRequestException, ForbiddenException } from '@/exceptions/http.exceptions.js';
 import { CheckoutService } from './checkout.service.js';
 
 const usersRepository   = mock<UsersRepository>();
@@ -15,7 +15,7 @@ const comicsRepository  = mock<ComicsRepository>();
 
 const paymentService  = mock<PaymentService>();
 const checkoutService = new CheckoutService(
-    paymentService
+    paymentService,
     usersRepository,
     cartsRepository,
     comicsRepository
@@ -29,7 +29,7 @@ it("rejects with 403 if user's e-mail is not confirmed", async () => {
     await expect(checkoutService.createSession(BUYER_ID)).rejects.toThrow(ForbiddenException);
 });
 
-it.todo("rejects for an empty cart with 400", async () => {
+it("rejects for an empty cart with 400", async () => {
     usersRepository.getById.mockResolvedValueOnce(mockUser({ id: BUYER_ID, confirmedEmail: true }));
     cartsRepository.getAll.mockResolvedValueOnce([]);
 
