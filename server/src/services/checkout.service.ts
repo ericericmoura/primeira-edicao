@@ -2,7 +2,7 @@ import type { UsersRepository } from "@/repositories/users.repository.interface.
 import type { PaymentService } from "./payment.service.js";
 import type { CartsRepository } from "@/repositories/carts.repository.interface.js";
 import type { ComicsRepository } from "@/repositories/comics.repository.interface.js";
-import { ForbiddenException } from "@/exceptions/http.exceptions.js";
+import { BadRequestException, ForbiddenException } from "@/exceptions/http.exceptions.js";
 
 export class CheckoutService {
     constructor(
@@ -16,6 +16,10 @@ export class CheckoutService {
         const user = await this.usersRepository.getById(userId);
         if (!user.confirmedEmail) {
             throw new ForbiddenException("user e-mail not confirmed.");
+        }
+        const carts = await this.cartsRepository.getAll({ userId });
+        if (carts.length === 0) {
+            throw new BadRequestException("can't create checkout session with an empty cart.");
         }
         return "";
     }
