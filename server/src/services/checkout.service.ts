@@ -17,10 +17,14 @@ export class CheckoutService {
         if (!user.confirmedEmail) {
             throw new ForbiddenException("user e-mail not confirmed.");
         }
-        const carts = await this.cartsRepository.getAll({ userId });
+        const carts = await this.cartsRepository.getAll({ userId, include: {comic: true} });
         if (carts.length === 0) {
             throw new BadRequestException("can't create checkout session with an empty cart.");
         }
+        const validComics = carts.every(ca => ca.comic && ca.comic.isActive);
+        if (!validComics) {
+            throw new BadRequestException("one or more comics on your cart are no longer available.");
+        }        
         return "";
     }
 }
