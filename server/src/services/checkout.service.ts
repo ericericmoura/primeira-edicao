@@ -13,8 +13,8 @@ export class CheckoutService {
     ) {}
 
     async createSession(userId: number): Promise<string> {
-        const user = await this.usersRepository.getById(userId);
-        if (!user.confirmedEmail) {
+        const user = await this.usersRepository.getById(userId);        
+        if (!user.confirmedEmail || !user.isActive) {
             throw new ForbiddenException("user e-mail not confirmed.");
         }
         const carts = await this.cartsRepository.getAll({ userId, include: {comic: true} });
