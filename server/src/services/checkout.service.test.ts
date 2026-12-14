@@ -8,6 +8,8 @@ import type { PaymentService } from './payment.service.js';
 import { mockUser } from '@/mocks/user.mocks.js';
 import { BadRequestException, ForbiddenException } from '@/exceptions/http.exceptions.js';
 import { CheckoutService } from './checkout.service.js';
+import { mockCart } from '@/mocks/cart.mocks.js';
+import { mockComic } from '@/mocks/comic.mocks.js';
 
 const usersRepository   = mock<UsersRepository>();
 const cartsRepository   = mock<CartsRepository>();
@@ -34,8 +36,27 @@ it("rejects for an empty cart with 400", async () => {
     cartsRepository.getAll.mockResolvedValueOnce([]);
 
     await expect(checkoutService.createSession(BUYER_ID)).rejects.toThrow(BadRequestException);
+    expect(cartsRepository.getAll).toHaveBeenCalledWith(expect.objectContaining({userId: BUYER_ID}));
 });
 
-it.todo("rejects for an inactive product in the cart with 400");
+it("rejects for an inactive product in the cart with 400", async () => {
+    usersRepository.getById.mockResolvedValueOnce(mockUser({ id: BUYER_ID, confirmedEmail: true }));
+    cartsRepository.getAll.mockResolvedValueOnce([
+        mockCart({
+            comic: mockComic()
+        }),
+        mockCart({
+            comic: mockComic()
+        }),
+        mockCart({
+            comic: mockComic({isActive: false})
+        })
+    ]);
+    
+    await expect(checkoutService.createSession(BUYER_ID)).rejects.toThrow(BadRequestException);
+    expect(cartsRepository.getAll).toHaveBeenCalledWith(expect.objectContaining({ userId: BUYER_ID, include: {comic: true} }));
+});
+
+it.todo("rejects for an product in the cart with insufficient amount with 409");
 it.todo("rejects for an inactive user with 403");
 it.todo("returns the redirect URL with 200");
