@@ -15,7 +15,7 @@ const comicsRepository  = mock<ComicsRepository>();
 
 const paymentService  = mock<PaymentService>();
 const checkoutService = new CheckoutService(
-    paymentService,
+    paymentService
     usersRepository,
     cartsRepository,
     comicsRepository
@@ -29,7 +29,13 @@ it("rejects with 403 if user's e-mail is not confirmed", async () => {
     await expect(checkoutService.createSession(BUYER_ID)).rejects.toThrow(ForbiddenException);
 });
 
-it.todo("returns the redirect URL with 200");
-it.todo("rejects for an empty cart with 400");
+it.todo("rejects for an empty cart with 400", async () => {
+    usersRepository.getById.mockResolvedValueOnce(mockUser({ id: BUYER_ID, confirmedEmail: true }));
+    cartsRepository.getAll.mockResolvedValueOnce([]);
+
+    await expect(checkoutService.createSession(BUYER_ID)).rejects.toThrow(BadRequestException);
+});
+
 it.todo("rejects for an inactive product in the cart with 400");
 it.todo("rejects for an inactive user with 403");
+it.todo("returns the redirect URL with 200");
