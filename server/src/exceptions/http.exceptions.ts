@@ -4,3 +4,10 @@ export class ForbiddenException extends Error {
         this.name = "ForbiddenException";
     }
 }
+
+export class BadRequestException extends Error {
+    constructor(message: string = "Bad Request") {
+        super(message);
+        this.name = "BadRequestException";
+    }
+}
