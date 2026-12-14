@@ -73,5 +73,10 @@ it("rejects for an product in the cart with insufficient stock with 409", async 
     expect(cartsRepository.getAll).toHaveBeenCalledWith(expect.objectContaining({ userId: BUYER_ID, include: { comic: true } }));
 });
 
-it.todo("rejects for an inactive user with 403");
+it("rejects for an inactive user with 403", async () => {
+    usersRepository.getById.mockResolvedValueOnce(mockUser({ id: BUYER_ID, confirmedEmail: true, isActive: false }));
+
+    await expect(checkoutService.createSession(BUYER_ID)).rejects.toThrow(ForbiddenException);
+});
+
 it.todo("returns the redirect URL with 200");
