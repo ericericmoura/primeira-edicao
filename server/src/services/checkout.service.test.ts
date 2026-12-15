@@ -84,7 +84,8 @@ it("rejects for an inactive user with 403", async () => {
 
 
 it("returns the redirect URL with 200", async () => {
-    usersRepository.getById.mockResolvedValueOnce(mockUser({ id: BUYER_ID, confirmedEmail: true }));
+    const customerEmail = "test.user@gmail.com";
+    usersRepository.getById.mockResolvedValueOnce(mockUser({ id: BUYER_ID, confirmedEmail: true, email: customerEmail}));
 
     const products = [
         mockCart({
@@ -115,8 +116,10 @@ it("returns the redirect URL with 200", async () => {
         productId: p.comicId,
     }));
 
-    const [items] = paymentService.createSession.mock.calls[0];
+    const [items, costumerEmail] = paymentService.createSession.mock.calls[0];
     expect(items).toBeDefined();
+    expect(costumerEmail).toBeDefined();
 
+    expect(costumerEmail).toBe(customerEmail);
     expect(items).toEqual(paymentProducts);
 });
