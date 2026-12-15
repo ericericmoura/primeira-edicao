@@ -4,12 +4,13 @@ import { mock } from "vitest-mock-extended";
 import type { CartsRepository } from '@/repositories/carts.repository.interface.js';
 import type { ComicsRepository } from '@/repositories/comics.repository.interface.js';
 import type { UsersRepository } from '@/repositories/users.repository.interface.js';
-import type { PaymentService } from './payment.service.js';
+import type { PaymentItem, PaymentService } from './payment.service.js';
 import { mockUser } from '@/mocks/user.mocks.js';
 import { BadRequestException, ConflictException, ForbiddenException } from '@/exceptions/http.exceptions.js';
 import { CheckoutService } from './checkout.service.js';
 import { mockCart } from '@/mocks/cart.mocks.js';
 import { mockComic } from '@/mocks/comic.mocks.js';
+import { z } from 'zod';
 
 const usersRepository   = mock<UsersRepository>();
 const cartsRepository   = mock<CartsRepository>();
@@ -79,4 +80,40 @@ it("rejects for an inactive user with 403", async () => {
     await expect(checkoutService.createSession(BUYER_ID)).rejects.toThrow(ForbiddenException);
 });
 
-it.todo("returns the redirect URL with 200");
+
+
+it("returns the redirect URL with 200", async () => {
+    usersRepository.getById.mockResolvedValueOnce(mockUser({ id: BUYER_ID, confirmedEmail: true }));
+
+    const products = [
+        mockCart({
+            comic: mockComic()
+        }),
+        mockCart({
+            comic: mockComic()
+        }),
+        mockCart({
+            comic: mockComic()
+        }),
+    ];
+
+    cartsRepository.getAll.mockResolvedValueOnce(products);
+
+    const redirectUrl = "https://checkout.paymentservice.com/c/pay";
+    paymentService.createSession.mockResolvedValueOnce(redirectUrl);
+
+    const url: string = await checkoutService.createSession(BUYER_ID);
+    
+    expect(url).toBe(redirectUrl);
+
+    let paymentProducts: PaymentItem[] = products.map(p => ({
+        priceInCents: p.comic!.price,
+        quantity: p.amount,
+        productName: p.comic!.name,
+        productId: p.comicId,
+    }));
+
+    const [items] = paymentService.createSession.mock.calls[0];
+    expect(items).toBeDefined();
+    expect(items).toEqual(paymentProducts);
+});
