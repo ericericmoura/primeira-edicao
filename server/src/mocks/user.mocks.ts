@@ -4,8 +4,9 @@ import { faker } from '@faker-js/faker';
 export const mockUser = (options: {
     id?: number,
     confirmedEmail?: boolean,
+    email?: string,
     role?: Roles,
-    isActive?: boolean
+    isActive?: boolean,
 } = {}): User => {
     const createdAt = faker.date.past();
 
@@ -16,7 +17,7 @@ export const mockUser = (options: {
         role: options.role ?? Roles.USER,
         passwordHash: faker.internet.password(),
         username: faker.internet.username(),
-        email: faker.internet.email(),
+        email: options.email ?? faker.internet.email(),
         createdAt,
         updatedAt: faker.date.between({ from: createdAt, to: new Date() }),
     }
