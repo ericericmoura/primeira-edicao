@@ -8,7 +8,7 @@ export type PaymentItem = {
 }
 
 export class PaymentService {
-    createSession(items: PaymentItem[]): string {
+    createSession(items: PaymentItem[]): Promise<string> {
         throw new NotImplementedException();
     }
 }
