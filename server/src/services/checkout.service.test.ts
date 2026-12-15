@@ -104,6 +104,7 @@ it("returns the redirect URL with 200", async () => {
 
     const url: string = await checkoutService.createSession(BUYER_ID);
     
+    expect(checkoutService.createSession).toHaveBeenCalled();
     expect(url).toBe(redirectUrl);
 
     let paymentProducts: PaymentItem[] = products.map(p => ({
@@ -113,7 +114,7 @@ it("returns the redirect URL with 200", async () => {
         productId: p.comicId,
     }));
 
-    const [items] = paymentService.createSession.mock.calls[0];
+    const items = paymentService.createSession.mock.calls[0];
     expect(items).toBeDefined();
     expect(items).toEqual(paymentProducts);
 });
