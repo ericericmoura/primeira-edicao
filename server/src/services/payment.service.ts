@@ -1,5 +1,3 @@
-import { NotImplementedException } from "@/exceptions/http.exceptions.js";
-
 export type PaymentItem = {
     priceInCents: number,
     quantity: number,
@@ -7,8 +5,6 @@ export type PaymentItem = {
     productId: number,
 }
 
-export class PaymentService {
-    createSession(items: PaymentItem[]): Promise<string> {
-        throw new NotImplementedException();
-    }
+export interface PaymentService {
+    createSession(items: PaymentItem[]): Promise<string>;
 }
