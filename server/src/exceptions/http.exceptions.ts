@@ -18,3 +18,10 @@ export class ConflictException extends Error {
         this.name = "ConflictException";
     }
 }
+
+export class NotImplementedException extends Error {
+    constructor(message: string = "NotImplemented") {
+        super(message);
+        this.name = "NotImplementedException";
+    }
+}
