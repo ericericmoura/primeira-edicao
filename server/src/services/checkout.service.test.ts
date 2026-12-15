@@ -11,6 +11,7 @@ import { CheckoutService } from './checkout.service.js';
 import { mockCart } from '@/mocks/cart.mocks.js';
 import { mockComic } from '@/mocks/comic.mocks.js';
 import { z } from 'zod';
+import { decimalToCents } from '@/utils/decimalToCents.js';
 
 const usersRepository   = mock<UsersRepository>();
 const cartsRepository   = mock<CartsRepository>();
@@ -104,17 +105,21 @@ it("returns the redirect URL with 200", async () => {
 
     const url: string = await checkoutService.createSession(BUYER_ID);
     
-    expect(checkoutService.createSession).toHaveBeenCalled();
+    expect(paymentService.createSession).toHaveBeenCalled();
     expect(url).toBe(redirectUrl);
 
     let paymentProducts: PaymentItem[] = products.map(p => ({
-        priceInCents: p.comic!.price,
+        priceInCents: decimalToCents(p.comic!.price),
         quantity: p.amount,
         productName: p.comic!.name,
         productId: p.comicId,
     }));
 
-    const items = paymentService.createSession.mock.calls[0];
+    const [items] = paymentService.createSession.mock.calls[0];
     expect(items).toBeDefined();
+
+    console.log(items);
+    console.log(paymentProducts);
+
     expect(items).toEqual(paymentProducts);
 });
