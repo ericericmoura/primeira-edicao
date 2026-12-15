@@ -37,6 +37,6 @@ export class CheckoutService {
                 quantity    : cart.amount,                
             })
         }        
-        return await this.paymentService.createSession(items);
+        return await this.paymentService.createSession(items, user.email);
     }
 }
