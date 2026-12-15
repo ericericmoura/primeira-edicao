@@ -118,8 +118,5 @@ it("returns the redirect URL with 200", async () => {
     const [items] = paymentService.createSession.mock.calls[0];
     expect(items).toBeDefined();
 
-    console.log(items);
-    console.log(paymentProducts);
-
     expect(items).toEqual(paymentProducts);
 });
