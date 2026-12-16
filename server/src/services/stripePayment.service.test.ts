@@ -30,39 +30,31 @@ it.todo("should return the redirect URL from Stripe", async () => {
     const customerEmail: string = "test.user@primeiraedicao.com";
     const url = await paymentService.createSession(items, customerEmail);
 
-    expect(stripeClient.checkout.sessions.create).toHaveBeenCalledWith(expect.objectContaining({
-        line_items: expect.arrayContaining([
-            expect.objectContaining({
-                quantity: 5, 
+    const checkLineItem = (quantity: number, priceInCents: number, name: string, id: number) => (
+        expect.objectContaining({
+                quantity, 
                 price_data: expect.objectContaining({
                     currency: "BRL",
-                    unit_amount: 200,
+                    unit_amount: priceInCents,
                     product_data: expect.objectContaining({
-                        name: "Candy",
+                        name,
                         metadata: expect.objectContaining({
-                            id: 1,
-                        })
-                    })
-                })
-            }),
-            expect.objectContaining({
-                quantity: 1, 
-                price_data: expect.objectContaining({
-                    currency: "BRL",
-                    unit_amount: 400,
-                    product_data: expect.objectContaining({
-                        name: "Chocolate Bar",
-                        metadata: expect.objectContaining({
-                            id: 2,
+                            id,
                         })
                     })
                 })
             })
-        ])
+    );
+
+    expect(stripeClient.checkout.sessions.create).toHaveBeenCalledWith(expect.objectContaining({
+        customer_email: customerEmail,
+        line_items: [
+            checkLineItem(1, 200, "Candy", 5),
+            checkLineItem(2, 400, "Chocolate Bar", 2),
+        ]
     }))
 
     expect(url).toBe(redirectUrl);
 });
 
 it.todo("wraps stripe errors");
-it.todo("sends the correct params to stripe");
