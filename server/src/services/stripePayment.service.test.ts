@@ -1,16 +1,13 @@
 import { expect, it, vi } from "vitest";
 import type { PaymentItem } from "./payment.service.js";
 import type Stripe from "stripe";
+import { StripePaymentService } from "./stripePayment.service.js";
 
-const StripeMock = vi.fn(class {
-    checkout = {
-        sessions: {
-            create: vi.fn()
-        }
-    }
-})
+const create = vi.fn();
 
-const stripeClient = new StripeMock();
+const stripeClient = {
+    checkout: {session: {create}}
+} as unknown as Stripe;
 
 const paymentService = new StripePaymentService(stripeClient);
 
@@ -21,7 +18,7 @@ it.todo("should return the redirect URL from Stripe", async () => {
         url: redirectUrl,
     } as Stripe.Response<Stripe.Checkout.Session>;
 
-    stripeClient.checkout.sessions.create.mockResolvedValueOnce(resolvedValue);
+    create.mockResolvedValueOnce(resolvedValue);
 
     const items: PaymentItem[] = [
         {priceInCents: 200, productId: 1, productName: "Candy", quantity: 5},
@@ -46,7 +43,7 @@ it.todo("should return the redirect URL from Stripe", async () => {
             })
     );
 
-    expect(stripeClient.checkout.sessions.create).toHaveBeenCalledWith(expect.objectContaining({
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({
         customer_email: customerEmail,
         line_items: [
             checkLineItem(1, 200, "Candy", 5),
