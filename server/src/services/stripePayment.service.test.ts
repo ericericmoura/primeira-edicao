@@ -7,7 +7,7 @@ import env from "@/config/env.js";
 const create = vi.fn();
 
 const stripeClient = {
-    checkout: {session: {create}}
+    checkout: {sessions: {create}}
 } as unknown as Stripe;
 
 const paymentService = new StripePaymentService(stripeClient);
@@ -49,8 +49,8 @@ it("should return the redirect URL from Stripe", async () => {
         cancel_url: env.CHECKOUT_CANCEL_URL,
         customer_email: customerEmail,
         line_items: [
-            checkLineItem(1, 200, "Candy", 5),
-            checkLineItem(2, 400, "Chocolate Bar", 2),
+            checkLineItem(5, 200, "Candy", 1),
+            checkLineItem(1, 400, "Chocolate Bar", 2),
         ]
     }))
 
