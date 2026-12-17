@@ -5,6 +5,8 @@ dotenv.config();
 
 const envSchema = z.object({
     PORT: z.coerce.number().positive().int().default(3000),
+    CHECKOUT_SUCCESS_URL: z.url(),
+    CHECKOUT_CANCEL_URL: z.url(),
 })
 
 const parseResult = envSchema.safeParse(process.env);

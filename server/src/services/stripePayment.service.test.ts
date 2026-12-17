@@ -2,6 +2,7 @@ import { expect, it, vi } from "vitest";
 import type { PaymentItem } from "./payment.service.js";
 import type Stripe from "stripe";
 import { StripePaymentService } from "./stripePayment.service.js";
+import env from "@/config/env.js";
 
 const create = vi.fn();
 
@@ -11,7 +12,7 @@ const stripeClient = {
 
 const paymentService = new StripePaymentService(stripeClient);
 
-it.todo("should return the redirect URL from Stripe", async () => {
+it("should return the redirect URL from Stripe", async () => {
     const redirectUrl = "https://checkout.paymentservice.com/c/pay";
 
     const resolvedValue = {
@@ -44,6 +45,8 @@ it.todo("should return the redirect URL from Stripe", async () => {
     );
 
     expect(create).toHaveBeenCalledWith(expect.objectContaining({
+        success_url: env.CHECKOUT_SUCCESS_URL,
+        cancel_url: env.CHECKOUT_CANCEL_URL,
         customer_email: customerEmail,
         line_items: [
             checkLineItem(1, 200, "Candy", 5),
