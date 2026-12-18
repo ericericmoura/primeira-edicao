@@ -47,5 +47,13 @@ export class StripePaymentService implements PaymentService {
         ) {
             throw new ForbiddenException("invalid stripe event type.");
         }
+        const session = stripeEvent.data.object;
+        if (session.payment_status === "unpaid") {
+            throw new ForbiddenException("unpaid products.");
+        }
+        const lineItems = await this.client.checkout.sessions.listLineItems(session.id)
+        if (lineItems.data.length === 0) {
+            throw new BadRequestException("no products provided.");
+        }
     }
 }
