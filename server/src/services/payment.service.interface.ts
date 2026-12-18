@@ -6,5 +6,5 @@ export type PaymentItem = {
 }
 
 export interface PaymentService {
-    createSession(items: PaymentItem[], customerEmail: string): Promise<string>;
+    createSession(items: PaymentItem[], customerEmail: string, userId: number): Promise<string>;
 }
