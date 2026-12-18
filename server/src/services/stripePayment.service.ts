@@ -1,6 +1,5 @@
 import type Stripe from "stripe";
-import type { PaymentItem, PaymentService } from "./payment.service.js";
-import { NotImplementedException } from "@/exceptions/http.exceptions.js";
+import type { PaymentItem, PaymentService } from "./payment.service.interface.js";
 import env from "@/config/env.js";
 
 export class StripePaymentService implements PaymentService {
