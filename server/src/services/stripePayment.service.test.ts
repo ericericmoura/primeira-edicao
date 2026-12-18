@@ -48,6 +48,7 @@ it("should return the redirect URL from Stripe", async () => {
         success_url: env.CHECKOUT_SUCCESS_URL,
         cancel_url: env.CHECKOUT_CANCEL_URL,
         customer_email: customerEmail,
+        mode: "payment",
         line_items: [
             checkLineItem(5, 200, "Candy", 1),
             checkLineItem(1, 400, "Chocolate Bar", 2),
