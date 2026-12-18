@@ -1,5 +1,8 @@
-import { Roles, type User } from "@/repositories/users.repository.interface.js";
+import { Roles, type User, type UsersRepository } from "@/repositories/users.repository.interface.js";
 import { faker } from '@faker-js/faker';
+import { mock } from "vitest-mock-extended";
+
+export const usersRepository = mock<UsersRepository>();
 
 export const mockUser = (options: {
     id?: number,

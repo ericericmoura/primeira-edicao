@@ -1,6 +1,9 @@
-import type { Cart } from "@/repositories/carts.repository.interface.js";
+import type { Cart, CartsRepository } from "@/repositories/carts.repository.interface.js";
 import { faker } from "@faker-js/faker";
 import type { Comic, IncludedComic } from "@/repositories/comics.repository.interface.js";
+import { mock } from "vitest-mock-extended";
+
+export const cartsRepository = mock<CartsRepository>();
 
 export const mockCart = (options: {
     id      ?: number,

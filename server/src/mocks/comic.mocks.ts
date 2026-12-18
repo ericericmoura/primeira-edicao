@@ -1,5 +1,8 @@
-import type { Comic } from "@/repositories/comics.repository.interface.js";
+import type { Comic, ComicsRepository } from "@/repositories/comics.repository.interface.js";
 import { faker } from "@faker-js/faker";
+import { mock } from "vitest-mock-extended";
+
+export const comicsRepository = mock<ComicsRepository>();
 
 export const mockComic = (options: {
     id?: number,
