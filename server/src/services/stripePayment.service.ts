@@ -10,6 +10,7 @@ export class StripePaymentService implements PaymentService {
             success_url: env.CHECKOUT_SUCCESS_URL,
             cancel_url: env.CHECKOUT_CANCEL_URL,
             customer_email: customerEmail,
+            mode: "payment",
             line_items: items.map(i => ({
                 quantity: i.quantity,
                 price_data: {
