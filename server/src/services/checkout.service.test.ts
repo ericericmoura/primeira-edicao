@@ -125,8 +125,8 @@ describe("create checkout session", () => {
 })
 
 describe("finish checkout", () => {
-    it.todo("rejects invalid userId", async () => {
-        usersRepository.getById.mockRejectedValue("Not found!");
+    it("rejects invalid userId", async () => {
+        usersRepository.getById.mockResolvedValue(null);
         
         const userId = 1;
         const stripeSessionId = 0;
