@@ -87,11 +87,16 @@ describe("finish checkout", () => {
         await expect(paymentService.finishCheckout(event, userId)).rejects.toThrow(ForbiddenException);
     });
 
-    it.todo("rejects empty cart", async () => {
+    it("rejects empty cart", async () => {
         const userId = 1;        
         usersRepository.getById.mockResolvedValue(mockUser({ id: userId }));
         const event = {
-            type: "checkout.session.completed"
+            type: "checkout.session.completed",
+            data: {
+                object: {
+                    payment_status: "paid"
+                }
+            } 
         } as Stripe.Event;
 
         listLineItems.mockResolvedValueOnce({
@@ -99,6 +104,21 @@ describe("finish checkout", () => {
         })
 
         await expect(paymentService.finishCheckout(event, userId)).rejects.toThrow(BadRequestException);
+    });
+
+    it("rejects unpaid products", async () => {
+        const userId = 1;
+        usersRepository.getById.mockResolvedValue(mockUser({ id: userId }));
+        const event = {
+            type: "checkout.session.completed",
+            data: {
+                object: {
+                    payment_status: "unpaid"
+                }
+            }
+        } as Stripe.Event;
+
+        await expect(paymentService.finishCheckout(event, userId)).rejects.toThrow(ForbiddenException);
     });
 
     it.todo("rejects non existent product");
