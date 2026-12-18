@@ -1,7 +1,6 @@
 import type { UsersRepository } from "@/repositories/users.repository.interface.js";
-import type { PaymentItem, PaymentService } from "./payment.service.js";
+import type { PaymentItem, PaymentService } from "./payment.service.interface.js";
 import type { CartsRepository } from "@/repositories/carts.repository.interface.js";
-import type { ComicsRepository } from "@/repositories/comics.repository.interface.js";
 import { BadRequestException, ConflictException, ForbiddenException } from "@/exceptions/http.exceptions.js";
 import { decimalToCents } from "@/utils/decimalToCents.js";
 
@@ -10,7 +9,6 @@ export class CheckoutService {
         private readonly paymentService  : PaymentService,
         private readonly usersRepository : UsersRepository,
         private readonly cartsRepository : CartsRepository,
-        private readonly comicsRepository: ComicsRepository,
     ) {}
 
     async createSession(userId: number): Promise<string> {

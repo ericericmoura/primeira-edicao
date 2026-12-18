@@ -2,27 +2,23 @@ import { expect, it } from 'vitest'
 import { mock } from "vitest-mock-extended";
 
 import type { CartsRepository } from '@/repositories/carts.repository.interface.js';
-import type { ComicsRepository } from '@/repositories/comics.repository.interface.js';
 import type { UsersRepository } from '@/repositories/users.repository.interface.js';
-import type { PaymentItem, PaymentService } from './payment.service.js';
+import type { PaymentItem, PaymentService } from './payment.service.interface.js';
 import { mockUser } from '@/mocks/user.mocks.js';
 import { BadRequestException, ConflictException, ForbiddenException } from '@/exceptions/http.exceptions.js';
 import { CheckoutService } from './checkout.service.js';
 import { mockCart } from '@/mocks/cart.mocks.js';
 import { mockComic } from '@/mocks/comic.mocks.js';
-import { z } from 'zod';
 import { decimalToCents } from '@/utils/decimalToCents.js';
 
 const usersRepository   = mock<UsersRepository>();
 const cartsRepository   = mock<CartsRepository>();
-const comicsRepository  = mock<ComicsRepository>();
 
 const paymentService  = mock<PaymentService>();
 const checkoutService = new CheckoutService(
     paymentService,
     usersRepository,
     cartsRepository,
-    comicsRepository
 );
 
 const BUYER_ID = 1;
