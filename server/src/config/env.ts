@@ -8,7 +8,7 @@ const envSchema = z.object({
     CHECKOUT_SUCCESS_URL: z.url(),
     CHECKOUT_CANCEL_URL: z.url(),
     STRIPE_SECRET_KEY: z.string(),
-    NODE_ENV: z.enum(["DEVELOPMENT", "PRODUCTION"]).default("DEVELOPMENT"),
+    APP_MODE: z.enum(["DEVELOPMENT", "PRODUCTION"]).default("DEVELOPMENT"),
 })
 
 const parseResult = envSchema.safeParse(process.env);

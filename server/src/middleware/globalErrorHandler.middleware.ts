@@ -23,5 +23,5 @@ export const globalErrorHandler = (err: Error, req: Request, res: Response, next
         statusCode = 500;
         message = "not implemented.";
     }
-    res.status(statusCode).json({ message, ...(env.NODE_ENV === "DEVELOPMENT" && {stack}) });
+    res.status(statusCode).json({ message, ...(env.APP_MODE === "DEVELOPMENT" && {stack}) });
 }
