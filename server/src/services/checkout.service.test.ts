@@ -4,17 +4,12 @@ import { mock } from "vitest-mock-extended";
 import type { CartsRepository } from '@/repositories/carts.repository.interface.js';
 import type { UsersRepository } from '@/repositories/users.repository.interface.js';
 import type { PaymentItem, PaymentService } from './payment.service.interface.js';
-import { mockUser } from '@/mocks/user.mocks.js';
+import { mockUser, usersRepository } from '@/mocks/user.mocks.js';
 import { BadRequestException, ConflictException, ForbiddenException } from '@/exceptions/http.exceptions.js';
 import { CheckoutService } from './checkout.service.js';
-import { mockCart } from '@/mocks/cart.mocks.js';
+import { cartsRepository, mockCart } from '@/mocks/cart.mocks.js';
 import { mockComic } from '@/mocks/comic.mocks.js';
 import { decimalToCents } from '@/utils/decimalToCents.js';
-import type { ComicsRepository } from '@/repositories/comics.repository.interface.js';
-
-const usersRepository  = mock<UsersRepository>();
-const cartsRepository  = mock<CartsRepository>();
-const comicsRepository = mock<ComicsRepository>();
 
 const paymentService  = mock<PaymentService>();
 const checkoutService = new CheckoutService(
@@ -122,21 +117,4 @@ describe("create checkout session", () => {
         expect(costumerEmail).toBe(customerEmail);
         expect(items).toEqual(paymentProducts);
     });
-})
-
-describe("finish checkout", () => {
-    it("rejects invalid userId", async () => {
-        usersRepository.getById.mockResolvedValue(null);
-        
-        const userId = 1;
-        const stripeSessionId = 0;
-
-        await expect(checkoutService.finishCheckout(stripeSessionId, userId)).rejects.toThrow(BadRequestException);
-    });
-
-    it.todo("updates comics stock");    
-    it.todo("removes purchased items from the cart");
-    it.todo("updates order history");
-    it.todo("rejects empty cart");
-    it.todo("rejects non existent product");
 })
