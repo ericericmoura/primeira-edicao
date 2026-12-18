@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { PaymentItem } from "./payment.service.js";
+import type { PaymentItem } from "./payment.service.interface.js";
 import type Stripe from "stripe";
 import { StripePaymentService } from "./stripePayment.service.js";
 import env from "@/config/env.js";
