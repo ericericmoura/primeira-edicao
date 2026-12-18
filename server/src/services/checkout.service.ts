@@ -37,4 +37,11 @@ export class CheckoutService {
         }        
         return await this.paymentService.createSession(items, user.email);
     }
+
+    async finishCheckout(checkoutSessionId: number, userId: number): Promise<void | null> {
+        const user = await this.usersRepository.getById(userId);
+        if (user === null) {
+            throw new BadRequestException("invalid id, user not found.");
+        }
+    }
 }
