@@ -1,16 +1,22 @@
-import { expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { PaymentItem } from "./payment.service.interface.js";
 import type Stripe from "stripe";
 import { StripePaymentService } from "./stripePayment.service.js";
 import env from "@/config/env.js";
+import { mockUser, usersRepository } from "@/mocks/user.mocks.js";
+import { BadRequestException, ForbiddenException } from "@/exceptions/http.exceptions.js";
 
 const create = vi.fn();
+const listLineItems = vi.fn();
 
 const stripeClient = {
-    checkout: {sessions: {create}}
+    checkout: {sessions: {
+        create,
+        listLineItems,
+    }}
 } as unknown as Stripe;
 
-const paymentService = new StripePaymentService(stripeClient);
+const paymentService  = new StripePaymentService(stripeClient, usersRepository);
 
 it("should return the redirect URL from Stripe", async () => {
     const redirectUrl = "https://checkout.paymentservice.com/c/pay";
@@ -60,4 +66,43 @@ it("should return the redirect URL from Stripe", async () => {
     expect(url).toBe(redirectUrl);
 });
 
-it.todo("wraps stripe errors");
+describe("finish checkout", () => {
+    it("rejects invalid userId", async () => {
+        const userId    = 1;
+        usersRepository.getById.mockResolvedValue(null);
+        const event = {
+
+        } as Stripe.Event;
+
+        await expect(paymentService.finishCheckout(event, userId)).rejects.toThrow(BadRequestException);
+    });
+    
+    it("rejects invalid stripe event type", async () => {
+        const userId = 1;
+        usersRepository.getById.mockResolvedValue(mockUser({id: userId}));
+        const event = {
+            type: "checkout.session.expired"
+        } as Stripe.Event;
+
+        await expect(paymentService.finishCheckout(event, userId)).rejects.toThrow(ForbiddenException);
+    });
+
+    it.todo("rejects empty cart", async () => {
+        const userId = 1;        
+        usersRepository.getById.mockResolvedValue(mockUser({ id: userId }));
+        const event = {
+            type: "checkout.session.completed"
+        } as Stripe.Event;
+
+        listLineItems.mockResolvedValueOnce({
+            data: [],            
+        })
+
+        await expect(paymentService.finishCheckout(event, userId)).rejects.toThrow(BadRequestException);
+    });
+
+    it.todo("rejects non existent product");
+    it.todo("removes purchased items from the cart");
+    it.todo("updates order history");
+    it.todo("updates comics stock");
+})
