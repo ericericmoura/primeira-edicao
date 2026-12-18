@@ -1,9 +1,14 @@
 import type Stripe from "stripe";
 import type { PaymentItem, PaymentService } from "./payment.service.interface.js";
 import env from "@/config/env.js";
+import type { UsersRepository } from "@/repositories/users.repository.interface.js";
+import { BadRequestException, ForbiddenException } from "@/exceptions/http.exceptions.js";
 
 export class StripePaymentService implements PaymentService {
-    constructor(private readonly client: Stripe) {}
+    constructor(
+        private readonly client: Stripe,
+        private readonly usersRepository: UsersRepository
+    ) {}
 
     async createSession(items: PaymentItem[], customerEmail: string, userId: number): Promise<string> {
         const {url} = await this.client.checkout.sessions.create({
@@ -30,5 +35,17 @@ export class StripePaymentService implements PaymentService {
             throw new Error("unknown error when creating checkout session");
         }
         return url;
+    }
+
+    async finishCheckout(stripeEvent: Stripe.Event, userId: number): Promise<void> {
+        const user = await this.usersRepository.getById(userId);
+        if (user === null) {
+            throw new BadRequestException("invalid id, user not found.");
+        }
+        if (stripeEvent.type !== "checkout.session.async_payment_succeeded" && 
+            stripeEvent.type !== "checkout.session.completed"
+        ) {
+            throw new ForbiddenException("invalid stripe event type.");
+        }
     }
 }
