@@ -26,7 +26,8 @@ it("should return the redirect URL from Stripe", async () => {
         {priceInCents: 400, productId: 2, productName: "Chocolate Bar", quantity: 1}
     ];
     const customerEmail: string = "test.user@primeiraedicao.com";
-    const url = await paymentService.createSession(items, customerEmail);
+    const buyerId: number = 1;
+    const url = await paymentService.createSession(items, customerEmail, buyerId);
 
     const checkLineItem = (quantity: number, priceInCents: number, name: string, id: number) => (
         expect.objectContaining({
@@ -48,6 +49,7 @@ it("should return the redirect URL from Stripe", async () => {
         success_url: env.CHECKOUT_SUCCESS_URL,
         cancel_url: env.CHECKOUT_CANCEL_URL,
         customer_email: customerEmail,
+        client_reference_id: String(buyerId),
         mode: "payment",
         line_items: [
             checkLineItem(5, 200, "Candy", 1),
