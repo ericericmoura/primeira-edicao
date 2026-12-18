@@ -10,9 +10,11 @@ import { CheckoutService } from './checkout.service.js';
 import { mockCart } from '@/mocks/cart.mocks.js';
 import { mockComic } from '@/mocks/comic.mocks.js';
 import { decimalToCents } from '@/utils/decimalToCents.js';
+import type { ComicsRepository } from '@/repositories/comics.repository.interface.js';
 
-const usersRepository   = mock<UsersRepository>();
-const cartsRepository   = mock<CartsRepository>();
+const usersRepository  = mock<UsersRepository>();
+const cartsRepository  = mock<CartsRepository>();
+const comicsRepository = mock<ComicsRepository>();
 
 const paymentService  = mock<PaymentService>();
 const checkoutService = new CheckoutService(
@@ -122,10 +124,19 @@ describe("create checkout session", () => {
     });
 })
 
-describe("complete checkout", () => {
-    it.todo("updates comics stock");
+describe("finish checkout", () => {
+    it.todo("rejects invalid userId", async () => {
+        usersRepository.getById.mockRejectedValue("Not found!");
+        
+        const userId = 1;
+        const stripeSessionId = 0;
+
+        await expect(checkoutService.finishCheckout(stripeSessionId, userId)).rejects.toThrow(BadRequestException);
+    });
+
+    it.todo("updates comics stock");    
     it.todo("removes purchased items from the cart");
     it.todo("updates order history");
     it.todo("rejects empty cart");
-    it.todo("rejects invalid userId");
+    it.todo("rejects non existent product");
 })
