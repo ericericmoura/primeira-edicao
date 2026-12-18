@@ -8,6 +8,9 @@ export type Comic = {
     createdAt: Date,
 }
 
-export type IncludedComic = Pick<Comic, "name" | "price" | "stock" | "isActive">
+export type IncludedComic  = Pick<Comic, "name" | "price" | "stock" | "isActive">
+export type ComicForUpdate = Partial<IncludedComic> | {decrementStock?: number};
 
-export interface ComicsRepository { }
+export interface ComicsRepository { 
+    update(body: ComicForUpdate): Promise<void>;
+}
